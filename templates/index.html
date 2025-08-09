@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Lesson Plan Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 2rem auto;
+            max-width: 1200px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .upload-section {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px dashed var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area.dragover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--secondary-color);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--secondary-color), var(--success-color));
+            border-radius: 10px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .spinner-border {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .branch-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .branch-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .branch-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .branch-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-graduation-cap"></i> Engineering Lesson Plan Generator</h1>
+                <p>Upload your syllabus PDF and generate comprehensive lesson plans for all engineering branches</p>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Upload Section -->
+                <div class="upload-section">
+                    <h3 class="mb-3"><i class="fas fa-upload"></i> Upload Syllabus PDF</h3>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <h4>Drag & Drop your PDF here</h4>
+                        <p class="text-muted">or click to browse files</p>
+                        <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                        <button class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-folder-open"></i> Choose File
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="loading mt-3" id="loadingSection">
+                        <div class="d-flex align-items-center">
+                            <div class="spinner-border text-primary me-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-center mt-2" id="loadingText">Processing your PDF...</p>
+                    </div>
+                </div>
+
+                <!-- Configuration Form -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="branch" class="form-label"><i class="fas fa-cogs"></i> Engineering Branch</label>
+                            <select class="form-select" id="branch">
+                                {% for branch in branches %}
+                                <option value="{{ branch }}">{{ branch }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="startDate" class="form-label"><i class="fas fa-calendar"></i> Start Date</label>
+                            <input type="date" class="form-control" id="startDate" value="{{ today }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="topicsPerDay" class="form-label"><i class="fas fa-clock"></i> Topics per Day</label>
+                            <input type="number" class="form-control" id="topicsPerDay" value="2" min="1" max="5">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="hoursPerTopic" class="form-label"><i class="fas fa-hourglass-half"></i> Hours per Topic</label>
+                            <input type="number" class="form-control" id="hoursPerTopic" value="1" min="0.5" max="3" step="0.5">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3 mb-4">
+                    <button class="btn btn-primary" id="generateBtn" onclick="generateLessonPlan()">
+                        <i class="fas fa-magic"></i> Generate Lesson Plan
+                    </button>
+                    <button class="btn btn-success" onclick="generateSample()">
+                        <i class="fas fa-eye"></i> View Sample
+                    </button>
+                </div>
+
+                <!-- Alerts -->
+                <div id="alertContainer"></div>
+
+                <!-- Summary Section -->
+                <div id="summarySection" style="display: none;">
+                    <h3 class="mb-3"><i class="fas fa-chart-bar"></i> Lesson Plan Summary</h3>
+                    <div class="summary-card">
+                        <div id="summaryContent"></div>
+                        <div class="mt-3">
+                            <button class="btn btn-success" id="downloadBtn" onclick="downloadFile()">
+                                <i class="fas fa-download"></i> Download Excel File
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Branch Cards -->
+                <div class="mt-4">
+                    <h3 class="mb-3"><i class="fas fa-lightbulb"></i> Quick Sample Generation</h3>
+                    <div class="branch-cards">
+                        {% for branch in branches %}
+                        <div class="branch-card" onclick="generateSampleForBranch('{{ branch }}')">
+                            <div class="branch-icon">
+                                {% if branch == 'Computer Science' %}
+                                    <i class="fas fa-laptop-code"></i>
+                                {% elif branch == 'Mechanical' %}
+                                    <i class="fas fa-cogs"></i>
+                                {% elif branch == 'Electrical' %}
+                                    <i class="fas fa-bolt"></i>
+                                {% elif branch == 'Civil' %}
+                                    <i class="fas fa-building"></i>
+                                {% elif branch == 'Electronics' %}
+                                    <i class="fas fa-microchip"></i>
+                                {% elif branch == 'Chemical' %}
+                                    <i class="fas fa-flask"></i>
+                                {% elif branch == 'Biotechnology' %}
+                                    <i class="fas fa-dna"></i>
+                                {% elif branch == 'Aerospace' %}
+                                    <i class="fas fa-rocket"></i>
+                                {% else %}
+                                    <i class="fas fa-graduation-cap"></i>
+                                {% endif %}
+                            </div>
+                            <h5>{{ branch }}</h5>
+                            <small class="text-muted">Click to generate sample</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentFile = null;
+        let currentFileName = null;
+
+        // Set today's date as default
+        document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (file.type !== 'application/pdf') {
+                showAlert('Please select a PDF file.', 'danger');
+                return;
+            }
+            
+            currentFile = file;
+            currentFileName = file.name;
+            
+            // Update upload area
+            uploadArea.innerHTML = `
+                <div class="upload-icon text-success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h4>File Selected: ${file.name}</h4>
+                <p class="text-muted">Size: ${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                <button class="btn btn-outline-secondary" onclick="resetFileInput()">
+                    <i class="fas fa-times"></i> Change File
+                </button>
+            `;
+        }
+
+        function resetFileInput() {
+            currentFile = null;
+            currentFileName = null;
+            fileInput.value = '';
+            uploadArea.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                <h4>Drag & Drop your PDF here</h4>
+                <p class="text-muted">or click to browse files</p>
+                <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                <button class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-folder-open"></i> Choose File
+                </button>
+            `;
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertId = 'alert-' + Date.now();
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function showLoading(show = true) {
+            const loadingSection = document.getElementById('loadingSection');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            if (show) {
+                loadingSection.style.display = 'block';
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            } else {
+                loadingSection.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Lesson Plan';
+            }
+        }
+
+        function generateLessonPlan() {
+            if (!currentFile) {
+                showAlert('Please select a PDF file first.', 'warning');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+            formData.append('branch', document.getElementById('branch').value);
+            formData.append('start_date', document.getElementById('startDate').value);
+            formData.append('topics_per_day', document.getElementById('topicsPerDay').value);
+            formData.append('hours_per_topic', document.getElementById('hoursPerTopic').value);
+
+            showLoading(true);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    displaySummary(data.summary, data.file_path);
+                } else {
+                    showAlert(data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('An error occurred while processing the file.', 'danger');
+                console.error('Error:', error);
+            });
+        }
+
+        function generateSample() {
+            const branch = document.getElementById('branch').value;
+            generateSampleForBranch(branch);
+        }
+
+        function generateSampleForBranch(branch) {
+            showLoading(true);
+            
+            fetch(`/sample/${encodeURIComponent(branch)}`)
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    displaySummary(data.summary, data.file_path);
+                } else {
+                    showAlert(data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('An error occurred while generating sample.', 'danger');
+                console.error('Error:', error);
+            });
+        }
+
+        function displaySummary(summary, filePath) {
+            const summarySection = document.getElementById('summarySection');
+            const summaryContent = document.getElementById('summaryContent');
+            
+            summaryContent.innerHTML = `
+                <div class="summary-item">
+                    <strong>Total Topics:</strong>
+                    <span class="badge bg-primary">${summary.total_topics}</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Total Weeks:</strong>
+                    <span class="badge bg-info">${summary.total_weeks}</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Total Hours:</strong>
+                    <span class="badge bg-success">${summary.total_hours}</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Start Date:</strong>
+                    <span>${summary.start_date}</span>
+                </div>
+                <div class="summary-item">
+                    <strong>End Date:</strong>
+                    <span>${summary.end_date}</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Units:</strong>
+                    <span>${summary.units.length}</span>
+                </div>
+            `;
+            
+            summarySection.style.display = 'block';
+            
+            // Store file path for download
+            document.getElementById('downloadBtn').setAttribute('data-file', filePath);
+            
+            // Scroll to summary
+            summarySection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadFile() {
+            const filePath = document.getElementById('downloadBtn').getAttribute('data-file');
+            if (filePath) {
+                window.location.href = `/download/${filePath}`;
+            }
+        }
+    </script>
+</body>
+</html>
